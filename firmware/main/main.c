@@ -14,6 +14,7 @@
 #include "ui_led.h"
 #include "ui_state.h"
 #include "usb_msc.h"
+#include "vpn_mgr.h"
 #include "webfs.h"
 #include "wifi_cfg.h"
 #include "wifi_mgr.h"
@@ -191,6 +192,14 @@ void app_main(void)
         vTaskDelay(pdMS_TO_TICKS(2000));
 
         const bool creds_save_failed = persist_file_credentials(&creds, source);
+
+        // The tunnel uses the already-connected station interface.  It is
+        // deliberately asynchronous so a temporary control-plane or DERP
+        // outage never prevents local HTTP/USB operation.
+        ret = vpn_mgr_start();
+        if (ret != ESP_OK) {
+            ESP_LOGW(TAG, "VPN unavailable: %s", esp_err_to_name(ret));
+        }
 
         ret = http_server_start();
         if (ret != ESP_OK) {

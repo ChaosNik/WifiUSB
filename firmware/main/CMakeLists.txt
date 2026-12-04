@@ -8,6 +8,7 @@ idf_component_register(
         ui
         usb_msc
         version
+        vpn_mgr
         webfs
         wifi_mgr
 )

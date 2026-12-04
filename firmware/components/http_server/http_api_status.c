@@ -12,6 +12,7 @@
 #include "sd_owner.h"
 #include "ui_state.h"
 #include "usb_msc.h"
+#include "vpn_mgr.h"
 #include "wifi_mgr.h"
 
 static const char *TAG = "http_api";
@@ -83,15 +84,19 @@ esp_err_t http_handle_api_status(httpd_req_t *req)
 
     wifi_status_t wifi = {0};
     wifi_mgr_get_status(&wifi);
+    vpn_status_t vpn = {0};
+    vpn_mgr_get_status(&vpn);
 
     char fw_version[64];
     char ssid[200];
     char ip[40];
+    char vpn_ip[40];
     const esp_app_desc_t *app_desc = esp_app_get_description();
     if (http_json_escape(app_desc->version, fw_version, sizeof(fw_version)) !=
         ESP_OK ||
         http_json_escape(wifi.ssid, ssid, sizeof(ssid)) != ESP_OK ||
-        http_json_escape(wifi.ip_str, ip, sizeof(ip)) != ESP_OK) {
+        http_json_escape(wifi.ip_str, ip, sizeof(ip)) != ESP_OK ||
+        http_json_escape(vpn.ip, vpn_ip, sizeof(vpn_ip)) != ESP_OK) {
         return http_send_500(req, "json_escape_failed");
     }
 
@@ -103,10 +108,12 @@ esp_err_t http_handle_api_status(httpd_req_t *req)
         "\"mode\":\"%s\","
         "\"sd\":{\"present\":%s,\"total_mb\":%s,\"free_mb\":%s},"
         "\"wifi\":{\"connected\":%s,\"ssid\":\"%s\",\"ip\":\"%s\","
-        "\"rssi\":%d}}",
+        "\"rssi\":%d},"
+        "\"vpn\":{\"configured\":%s,\"connected\":%s,\"ip\":\"%s\"}}",
         fw_version, HTTP_API_VERSION, mode, sd_present ? "true" : "false",
         total_mb, free_mb, wifi.connected ? "true" : "false", ssid, ip,
-        (int)wifi.rssi);
+        (int)wifi.rssi, vpn.configured ? "true" : "false",
+        vpn.connected ? "true" : "false", vpn_ip);
 
     if (written < 0 || written >= (int)sizeof(json)) {
         return http_send_500(req, "status_too_large");
