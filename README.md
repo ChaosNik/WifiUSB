@@ -2,6 +2,8 @@
 
 # Remote Flash
 
+Based on [Akiyamka/remote-usb](https://github.com/Akiyamka/remote-usb) by Akiyamka. Thank you to the original author and contributors for creating Remote USB.
+
 Turn a LILYGO T-Dongle S3 into a microSD-backed USB drive managed over Wi-Fi. Upload files from a browser, then switch to USB mode to expose them to the connected device.
 
 ![The web interface](docs/web_ui_http_mode.png)
